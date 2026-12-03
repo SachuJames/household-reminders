@@ -51,7 +51,7 @@ def test_validation_errors():
 def test_materialize_mark_paid_flow():
     uid = make_user("flow@example.com").json()["id"]
     make_obligation(uid, payee_name="Ravi", category="driver", kind="SALARY")
-    assert client.post("/v1/scheduler/materialize").status_code == 200
+    assert client.post("/v1/scheduler/materialise").status_code == 200
     occ = client.get("/v1/occurrences", params={"user_id": uid}).json()["items"]
     assert occ, "expected at least one materialised occurrence"
     oid = occ[0]["id"]
@@ -66,7 +66,7 @@ def test_materialize_mark_paid_flow():
 def test_upcoming_and_snooze():
     uid = make_user("snooze@example.com").json()["id"]
     make_obligation(uid, payee_name="Kamala", category="cleaner")
-    client.post("/v1/scheduler/materialize")
+    client.post("/v1/scheduler/materialise")
     up = client.get(f"/v1/users/{uid}/upcoming", params={"days": 31}).json()["items"]
     assert up and up[0]["payee_name"] == "Kamala"
     oid = up[0]["id"]

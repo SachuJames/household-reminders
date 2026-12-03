@@ -1,32 +1,31 @@
-"""Worker entry point: materialise on a slow loop, dispatch on a fast one.
-
-Run it next to the API:
+"""The worker. Run it next to the API:
 
     python -m app.worker
 
-In production this is a fleet of stateless workers behind the Redis
-sorted set, not one process. See SUBMISSION.md for how that scales.
+Every hour it works out the coming month of payments. Every 30
+seconds it sends the reminders that are due. In production there
+would be several of these running at once; they share the same
+sorted set, and the database check in dispatch() stops two of them
+sending the same reminder.
 """
 import time
 
 from .db import connect
-from .notifier import ConsoleNotifier
-from .queue import get_schedule
-from .scheduler import dispatch_due, materialize
+from .scheduler import Notifier, dispatch, get_schedule, materialise
 
 
 def main():
     conn = connect()
-    notifier = ConsoleNotifier()
+    notifier = Notifier()
     schedule = get_schedule()
-    last_materialize = 0
+    last_run = 0
     while True:
-        if time.time() - last_materialize > 3600:
-            print(materialize(conn, schedule=schedule))
-            last_materialize = time.time()
-        out = dispatch_due(conn, notifier, schedule=schedule)
-        if out["sent"] or out["dlq"]:
-            print(out, "sent so far:", len(notifier.sent))
+        if time.time() - last_run > 3600:
+            print(materialise(conn, schedule))
+            last_run = time.time()
+        out = dispatch(conn, notifier, schedule)
+        if out["sent"] or out["gave_up"]:
+            print(out)
         time.sleep(30)
 
 

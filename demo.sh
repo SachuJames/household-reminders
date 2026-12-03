@@ -21,7 +21,7 @@ curl -s -X POST $B/v1/obligations -H 'Content-Type: application/json' -d "{
 echo
 
 echo "== materialise this month's occurrences and reminder jobs =="
-curl -s -X POST $B/v1/scheduler/materialize
+curl -s -X POST $B/v1/scheduler/materialise
 echo
 
 echo "== what is coming up =="
